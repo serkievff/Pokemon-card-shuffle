@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Merge Sort with Pokémon Cards</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+
+<body>
+
+
+<h1>Merge Sort Demo using Pokémon Cards</h1>
+
+
+<div class="controls">
+  <label>Sort by:</label>
+  <select id="criteria">
+    <option value="evolution">Evolution Stage</option>
+    <option value="generation">Generation</option>
+    <option value="hp">HP (Low → High)</option>
+    <option value="name">Alphabetical</option>
+    <option value="type">Type Order</option>
+  </select>
+  <button onclick="startSort()">Start Merge Sort</button>
+</div>
+
+
+<div id="cards" class="cards"></div>
+
+
+<div class="log">
+  <strong>Merge Sort Steps:</strong>
+  <div id="steps"></div>
+</div>
+
+
+<script>
+/* ================= DATA ================= */
+
+
+const typeOrder = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison"];
+
+
+const pokemon = [
+{ name: "Greninja", evolution: 3, generation: 6, hp: 72, type: "Water/Dark" },
+{ name: "Bulbasaur", evolution: 1, generation: 1, hp: 45, type: "Grass/Poison" },
+{ name: "Lucario", evolution: 2, generation: 4, hp: 70, type: "Fighting/Steel" },
+{ name: "Pikachu", evolution: 2, generation: 1, hp: 35, type: "Electric" },
+{ name: "Gardevoir", evolution: 2, generation: 3, hp: 68, type: "Psychic/Fairy" },
+{ name: "Charmander", evolution: 1, generation: 1, hp: 39, type: "Fire" },
+{ name: "Froakie", evolution: 1, generation: 6, hp: 41, type: "Water" },
+{ name: "Ivysaur", evolution: 2, generation: 1, hp: 60, type: "Grass/Poison" },
+{ name: "Zoroark", evolution: 2, generation: 5, hp: 60, type: "Dark" },
+{ name: "Charizard", evolution: 3, generation: 1, hp: 78, type: "Fire" },
+{ name: "Riolu", evolution: 1, generation: 4, hp: 40, type: "Fighting" },
+{ name: "Empoleon", evolution: 3, generation: 4, hp: 84, type: "Water/Steel" },
+{ name: "Frogadier", evolution: 2, generation: 6, hp: 54, type: "Water" },
+{ name: "Blaziken", evolution: 3, generation: 3, hp: 80, type: "Fire/Fighting" },
+{ name: "Eevee", evolution: 1, generation: 1, hp: 55, type: "Normal" },
+{ name: "Sylveon", evolution: 2, generation: 6, hp: 95, type: "Fairy" },
+{ name: "Tyranitar", evolution: 3, generation: 2, hp: 100, type: "Rock/Dark" },
+{ name: "Abra", evolution: 1, generation: 1, hp: 25, type: "Psychic" }
+];
+
+
+const typeColors = {
+  Normal: "#dcdcdc",
+  Fire: "#ffb347",
+  Water: "#87cefa",
+  Electric: "#fff176",
+  Grass: "#98fb98",
+  Ice: "#b3e5fc",
+  Fighting: "#f08080",
+  Poison: "#dda0dd",
+
+
+};
+
+
+
+const cardsDiv = document.getElementById("cards");
+const stepsDiv = document.getElementById("steps");
+
+
+
+
+function renderCards(active = []) {
+  cardsDiv.innerHTML = "";
+  pokemon.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "card" + (active.includes(i) ? " active" : "");
+    card.style.background = typeColors[p.type] || "#fff";
+
+
+    const imgFile = p.name.toLowerCase() + ".png";
+
+
+    card.innerHTML = `
+      <img src="images/${imgFile}" alt="${p.name}">
+      <strong>${p.name}</strong><br>
+      Evo: ${p.evolution}<br>
+      Gen: ${p.generation}<br>
+      HP: ${p.hp}<br>
+      <span class="type">${p.type}</span>
+    `;
+    cardsDiv.appendChild(card);
+  });
+}
+
+
+renderCards();
+
+
+/* ================= MERGE SORT ================= */
+
+
+function compare(a, b, criteria) {
+  if (criteria === "type") {
+    return typeOrder.indexOf(a.type) - typeOrder.indexOf(b.type);
+  }
+  if (a[criteria] > b[criteria]) return 1;
+  if (a[criteria] < b[criteria]) return -1;
+  return 0;
+}
+
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
+async function merge(arr, l, m, r, criteria) {
+  const left = arr.slice(l, m + 1);
+  const right = arr.slice(m + 1, r + 1);
+
+
+  let i = 0, j = 0, k = l;
+
+
+  while (i < left.length && j < right.length) {
+    renderCards([k]);
+    stepsDiv.innerHTML += Comparing ${left[i].name} & ${right[j].name}<br>;
+    await sleep(500);
+
+
+    if (compare(left[i], right[j], criteria) <= 0) {
+      arr[k++] = left[i++];
+    } else {
+      arr[k++] = right[j++];
+    }
+    renderCards();
+    await sleep(300);
+  }
+
+
+  while (i < left.length) arr[k++] = left[i++];
+  while (j < right.length) arr[k++] = right[j++];
+}
+
+
+async function mergeSort(arr, l, r, criteria) {
+  if (l >= r) return;
+  const m = Math.floor((l + r) / 2);
+  await mergeSort(arr, l, m, criteria);
+  await mergeSort(arr, m + 1, r, criteria);
+  await merge(arr, l, m, r, criteria);
+}
+
+
+async function startSort() {
+  stepsDiv.innerHTML = "";
+  const criteria = document.getElementById("criteria").value;
+  await mergeSort(pokemon, 0, pokemon.length - 1, criteria);
+  stepsDiv.innerHTML += "<br><strong>Sorting complete.</strong>";
+}
+</script>
+
+
+</body>
+</html>
